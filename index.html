@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MAGI SYSTEM - MOBILE v8.0</title>
+    <style>
+        :root {
+            --neon-orange: #ff9900;
+            --neon-blue: #00f0ff;
+            --cyber-dark: #050505;
+            --panel-bg: #0f0f12;
+            --neon-red: #ff0055;
+            --text-gray: #888899;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--cyber-dark);
+            color: var(--neon-orange);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* ACCESS SCREEN */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--cyber-dark);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 360px;
+            border: 2px solid var(--neon-orange);
+            padding: 30px 20px;
+            background: var(--panel-bg);
+            box-shadow: 0 0 25px rgba(255, 153, 0, 0.15);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .login-title {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            letter-spacing: 4px;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--neon-orange);
+            color: var(--neon-orange);
+            padding: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 20px;
+            width: 100%;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover, .btn:active {
+            background: var(--neon-orange);
+            color: var(--cyber-dark);
+        }
+
+        /* MAIN APP UI */
+        .app-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            padding: 12px;
+            gap: 10px;
+        }
+
+        .top-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--neon-orange);
+            padding-bottom: 6px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .system-heading {
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        /* CORES DISPLAY GRID */
+        .cores-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 5px 0;
+        }
+
+        .core-node {
+            background-color: rgba(0, 240, 255, 0.05);
+            border: 1px solid var(--neon-blue);
+            padding: 10px 4px;
+            text-align: center;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .core-node .core-name {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .core-node .core-status {
+            font-size: 0.6rem;
+            color: var(--neon-blue);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        .core-node.thinking {
+            background-color: rgba(255, 153, 0, 0.15) !important;
+            border-color: var(--neon-orange) !important;
+            box-shadow: 0 0 10px rgba(255, 153, 0, 0.4);
+        }
+        .core-node.thinking .core-status {
+            color: var(--neon-orange);
+        }
+
+        /* TERMINAL VIEWPORT */
+        .terminal-viewport {
+            flex: 1;
+            border: 1px solid var(--neon-orange);
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .terminal-logs {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 0.85rem;
+        }
+
+        .log-row { line-height: 1.5; word-break: break-word; }
+        .log-row.system { color: var(--text-gray); font-size: 0.75rem; }
+        .log-row.user { color: #ffffff; font-weight: bold; }
+        .log-row.magi { color: var(--neon-blue); border-left: 2px solid var(--neon-blue); padding-left: 8px; }
+
+        .terminal-input-bar {
+            border-top: 1px solid var(--neon-orange);
+            padding: 12px;
+            background-color: var(--cyber-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-prompt {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--neon-orange);
+        }
+
+        .main-input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--neon-orange);
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 4px 0;
+        }
+        .main-input-field:focus { outline: none; }
+
+        /* LIVE OVERVIEW GRID (BOTTOM) */
+        .bottom-widgets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.75rem;
+        }
+
+        .widget-box {
+            background: rgba(255, 153, 0, 0.02);
+            border: 1px solid rgba(255, 153, 0, 0.2);
+            padding: 8px;
+            border-radius: 2px;
+        }
+
+        .widget-label { color: var(--text-gray); font-size: 0.65rem; text-transform: uppercase; margin-bottom: 2px; }
+        .widget-value { color: #fff; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- LOCK SCREEN OVERLAY -->
+    <div class="login-overlay" id="login-screen">
+        <div class="login-box">
+            <div class="login-title">🔒 MAGI AUTHENTICATION</div>
+            <div style="display: flex; align-items: center; border-bottom: 1px dashed var(--neon-orange);">
+                <span style="padding-right: 10px; font-weight: bold;">CODE:</span>
+                <input type="password" id="password-field" class="main-input-field" placeholder="••••" onkeypress="checkLoginEnter(event)" style="text-align: center; letter-spacing: 5px;">
+            </div>
+            <button class="btn" onclick="validateAccess()">ENTER SYSTEM</button>
+            <div id="login-error" style="color: var(--neon-red); margin-top: 12px; font-size: 0.75rem; display: none;">[ACCESS DENIED] INVALID KEY</div>
+        </div>
+    </div>
+
+    <!-- MAIN INTERFACE APPLICATION -->
+    <div class="app-container" id="main-app">
+        <div class="top-status-bar">
+            <span class="system-heading">MAGI MAINBOARD</span>
+            <span style="color: var(--neon-blue);" id="live-time">00:00:00</span>
+        </div>
+
+        <!-- CORE STATUS NETWORK -->
+        <div class="cores-container">
+            <div class="core-node" id="node-melchior">
+                <div class="core-name">MELCHIOR-1</div>
+                <div class="core-status" id="status-melchior">LOGIC</div>
+            </div>
+            <div class="core-node" id="node-balthasar">
+                <div class="core-name">BALTHASAR-2</div>
+                <div class="core-status" id="status-balthasar">ANALYSIS</div>
+            </div>
+            <div class="core-node" id="node-casper">
+                <div class="core-name">CASPER-3</div>
+                <div class="core-status" id="status-casper">AFFAIRS</div>
+            </div>
+        </div>
+
+        <!-- VIEWPORT DISPLAY CONTAINER -->
+        <div class="terminal-viewport">
+            <div class="terminal-logs" id="display-box">
+                <div class="log-row system">[SYS_INIT] Android app shell interface wrapper running stable.</div>
+                <div class="log-row magi">[MAGI Central] Arayüz mobil cihazlar için optimize edildi. Gemini motoru emirlerinizi bekliyor.</div>
+            </div>
+            <div class="terminal-input-bar">
+                <span class="terminal-prompt">&gt;</span>
+                <input type="text" id="question-field" class="main-input-field" placeholder="Sisteme bir komut verin..." onkeypress="processQuery(event)">
+            </div>
+        </div>
+
+        <!-- BOTTOM METRICS WIDGETS -->
+        <div class="bottom-widgets">
+            <div class="widget-box">
+                <div class="widget-label">SYS_DATE</div>
+                <div class="widget-value" id="live-date">27.06.2026</div>
+            </div>
+            <div class="widget-box">
+                <div class="widget-label">CORE_TEMP</div>
+                <div class="widget-value" id="live-temp">24.1 °C</div>
+            </div>
+            <div class="widget-box" style="grid-column: span 2;">
+                <div class="widget-label">SYS_REC_ACTION</div>
+                <div class="widget-value" id="live-activity" style="color: var(--neon-blue); font-size: 0.75rem; line-height: 1.3;">Sistem yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // -------------------------------------------------------------
+        // 🔥 BURAYA KENDİ GEMINI API KEY KODUNU YAPIŞTIR!
+        // -------------------------------------------------------------
+        const GEMINI_API_KEY = "YAPAY_ZEKA_ANAHTARI"; 
+        // -------------------------------------------------------------
+
+        const CORRECT_PASSWORD = "1234";
+
+        function checkLoginEnter(e) { if (e.key === 'Enter') validateAccess(); }
+
+        function validateAccess() {
+            const passField = document.getElementById('password-field');
+            const errorMsg = document.getElementById('login-error');
+            if (passField.value === CORRECT_PASSWORD) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'flex';
+                initMetrics();
+                setInterval(updateTime, 1000);
+            } else {
+                errorMsg.style.display = 'block'; passField.value = '';
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('live-time').innerText = now.toTimeString().split(' ')[0];
+        }
+
+        function initMetrics() {
+            const now = new Date();
+            document.getElementById('live-date').innerText = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+            
+            const randomTemp = (Math.random() * (28 - 21) + 21).toFixed(1);
+            document.getElementById('live-temp').innerText = `${randomTemp} °C`;
+            
+            const activityBox = document.getElementById('live-activity');
+            if (randomTemp > 25) {
+                activityBox.innerText = "Sıcaklık yüksek. Açık havada deniz esintisine karşı fishing donanımlarını test edin.";
+            } else if (randomTemp <= 25 && randomTemp > 22) {
+                activityBox.innerText = "Hava dengeli. Scooter P-settings konfigürasyonlarını test etmek için ideal şartlar.";
+            } else {
+                activityBox.innerText = "Düşük sıcaklık kaydı. İç mekanda kalarak yeni mod paketleri kodlamak veya film izlemek önerilir.";
+            }
+        }
+
+        async function processQuery(e) {
+            if (e.key === 'Enter') {
+                const qField = document.getElementById('question-field');
+                const query = qField.value.trim();
+                if(!query) return;
+
+                const dBox = document.getElementById('display-box');
+                dBox.innerHTML += `<div class="log-row user">&gt; ${query}</div>`;
+                qField.value = '';
+                dBox.scrollTop = dBox.scrollHeight;
+
+                // Çekirdeklerin durumunu değiştir
+                document.querySelectorAll('.core-node').forEach(b => b.classList.add('thinking'));
+                document.getElementById('status-melchior').innerText = "THINKING";
+                document.getElementById('status-balthasar').innerText = "VOTING";
+                document.getElementById('status-casper').innerText = "RESOLVING";
+
+                if (GEMINI_API_KEY === "YAPAY_ZEKA_ANAHTARI" || !GEMINI_API_KEY) {
+                    setTimeout(() => {
+                        dBox.innerHTML += `<div class="log-row magi" style="color:var(--neon-red)">[SYS_WARN] Lütfen API anahtarınızı kod içine ekleyin!</div>`;
+                        resetCores();
+                        dBox.scrollTop = dBox.scrollHeight;
+                    }, 400);
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ 
+                                parts: [{ 
+                                    text: query + " (SİSTEM EMRE: Bir süper bilgisayar gibi karizmatik, kısa, net, hafif mesafeli ve Türkçe cevap üret.)" 
+                                }] 
+                            }]
+                        })
+                    });
+
+                    const data = await response.json();
+                    
+                    if(data.candidates && data.candidates[0].content.parts[0].text) {
+                        let aiText = data.candidates[0].content.parts[0].text;
+                        dBox.innerHTML += `<div class="log-row magi">[MAGI RESP] ${aiText}</div>`;
+                    } else {
+                        dBox.innerHTML += `<div class="log-row magi" style="color:var(--neon-red)">[SYS_ERROR] Geçersiz veri paketi döndü.</div>`;
+                    }
+
+                } catch (error) {
+                    dBox.innerHTML += `<div class="log-row magi" style="color:var(--neon-red)">[SYS_ERROR] Bağlantı kesildi.</div>`;
+                }
+
+                resetCores();
+                dBox.scrollTop = dBox.scrollHeight;
+            }
+        }
+
+        function resetCores() {
+            document.querySelectorAll('.core-node').forEach(b => b.classList.remove('thinking'));
+            document.getElementById('status-melchior').innerText = "LOGIC";
+            document.getElementById('status-balthasar').innerText = "ANALYSIS";
+            document.getElementById('status-casper').innerText = "AFFAIRS";
+        }
+    </script>
+</body>
+</html>
